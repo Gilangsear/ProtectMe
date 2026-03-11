@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ProtectMe</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+overflow-x:hidden;
+}
+
+/* MATRIX BACKGROUND */
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* NAVBAR */
+
+nav{
+display:flex;
+justify-content:space-between;
+padding:20px 40px;
+background:#000;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+}
+
+.logo span{
+color:red;
+}
+
+nav a{
+color:white;
+margin-left:20px;
+text-decoration:none;
+cursor:pointer;
+}
+
+nav a:hover{
+color:#38bdf8;
+}
+
+/* HERO */
+
+.hero{
+text-align:center;
+padding:120px 20px;
+}
+
+.hero h1{
+font-size:60px;
+}
+
+.hero span{
+color:red;
+}
+
+.btn{
+padding:12px 24px;
+border:none;
+background:#38bdf8;
+border-radius:8px;
+cursor:pointer;
+margin:10px;
+}
+
+.section{
+padding:70px 20px;
+max-width:1000px;
+margin:auto;
+text-align:center;
+}
+
+.card{
+background:#1e293b;
+padding:25px;
+border-radius:12px;
+margin-top:20px;
+}
+
+/* CHAT */
+
+.chatbox{
+background:black;
+height:220px;
+overflow-y:auto;
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+text-align:left;
+}
+
+/* MAP */
+
+.map{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-top:20px;
+}
+
+.city{
+background:#1e293b;
+padding:15px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.city:hover{
+background:#334155;
+}
+
+/* DASHBOARD */
+
+.stats{
+display:flex;
+justify-content:center;
+gap:30px;
+flex-wrap:wrap;
+}
+
+.stat{
+background:#1e293b;
+padding:25px;
+border-radius:10px;
+width:200px;
+}
+
+/* INPUT */
+
+input{
+padding:10px;
+border-radius:6px;
+border:none;
+width:60%;
+}
+
+footer{
+text-align:center;
+padding:30px;
+opacity:.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<nav>
+
+<div class="logo">Protect<span>Me</span></div>
+
+<div>
+<a onclick="scrollToSection('simulation')">Simulasi</a>
+<a onclick="scrollToSection('detector')">Detektor</a>
+<a onclick="scrollToSection('map')">Peta Penipuan</a>
+<a onclick="scrollToSection('consult')">Konsultasi</a>
+</div>
+
+</nav>
+
+<section class="hero">
+
+<h1>Protect<span>Me</span></h1>
+
+<p>Pikirkan Sebelum Mengklik</p>
+
+<button class="btn" onclick="startSim()">Mulai Simulasi Scam</button>
+
+</section>
+
+<!-- SIMULASI CHAT SCAM -->
+
+<section class="section" id="simulation">
+
+<h2>Simulasi Chat Penipuan</h2>
+
+<div class="card">
+
+<div id="scamChat">
+
+<p><b>Penjual:</b> Halo kak sepatu original diskon 70%</p>
+<p><b>Penjual:</b> Stok tinggal 1 kak</p>
+
+</div>
+
+<button class="btn" onclick="transfer()">Transfer</button>
+<button class="btn" onclick="checkStore()">Cek Toko</button>
+
+<div id="simResult"></div>
+
+</div>
+
+</section>
+
+<!-- DETECTOR -->
+
+<section class="section" id="detector">
+
+<h2>Detektor Link Penipuan</h2>
+
+<div class="card">
+
+<input id="linkInput" placeholder="Tempel link mencurigakan">
+
+<button class="btn" onclick="scanLink()">Scan</button>
+
+<p id="scanResult"></p>
+
+</div>
+
+</section>
+
+<!-- PETA PENIPUAN -->
+
+<section class="section" id="map">
+
+<h2>Peta Laporan Penipuan</h2>
+
+<div class="map">
+
+<div class="city" onclick="reportCity('Jakarta')">Jakarta</div>
+<div class="city" onclick="reportCity('Bandung')">Bandung</div>
+<div class="city" onclick="reportCity('Surabaya')">Surabaya</div>
+<div class="city" onclick="reportCity('Medan')">Medan</div>
+<div class="city" onclick="reportCity('Makassar')">Makassar</div>
+<div class="city" onclick="reportCity('Yogyakarta')">Yogyakarta</div>
+<div class="city" onclick="reportCity('Semarang')">Semarang</div>
+<div class="city" onclick="reportCity('Bali')">Bali</div>
+
+</div>
+
+<p id="cityReport"></p>
+
+</section>
+
+<!-- CHAT KONSULTASI -->
+
+<section class="section" id="consult">
+
+<h2>Konsultasi Korban</h2>
+
+<div class="card">
+
+<div class="chatbox" id="chatbox"></div>
+
+<input id="chatInput" placeholder="Ceritakan masalah Anda">
+
+<button class="btn" onclick="sendChat()">Kirim</button>
+
+</div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section class="section">
+
+<h2>Dashboard Penipuan Digital</h2>
+
+<div class="stats">
+
+<div class="stat">
+<h1 id="caseCount">0</h1>
+<p>Kasus</p>
+</div>
+
+<div class="stat">
+<h1 id="lossCount">0</h1>
+<p>Total Kerugian</p>
+</div>
+
+<div class="stat">
+<h1 id="fakeCount">0</h1>
+<p>Toko Palsu</p>
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<p>Kampanye Literasi Digital ProtectMe</p>
+
+</footer>
+
+<script>
+
+/* MATRIX BACKGROUND */
+
+let canvas=document.getElementById("matrix")
+let ctx=canvas.getContext("2d")
+
+canvas.height=window.innerHeight
+canvas.width=window.innerWidth
+
+let letters="01"
+letters=letters.split("")
+
+let fontSize=14
+let columns=canvas.width/fontSize
+
+let drops=[]
+
+for(let x=0;x<columns;x++)
+drops[x]=1
+
+function draw(){
+
+ctx.fillStyle="rgba(0,0,0,0.05)"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="#0f0"
+ctx.font=fontSize+"px monospace"
+
+for(let i=0;i<drops.length;i++){
+
+let text=letters[Math.floor(Math.random()*letters.length)]
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize)
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0
+
+drops[i]++
+
+}
+
+}
+
+setInterval(draw,33)
+
+/* SCROLL */
+
+function scrollToSection(id){
+document.getElementById(id).scrollIntoView({behavior:"smooth"})
+}
+
+/* SIMULASI */
+
+function startSim(){
+alert("Anda menemukan produk diskon 70%")
+}
+
+function transfer(){
+
+document.getElementById("simResult").innerHTML=
+"<p style='color:red'>Anda terkena penipuan. Penjual menghilang.</p>"
+
+}
+
+function checkStore(){
+
+document.getElementById("simResult").innerHTML=
+"<p style='color:lightgreen'>Langkah benar. Selalu cek reputasi toko.</p>"
+
+}
+
+/* SCAN LINK */
+
+function scanLink(){
+
+let link=document.getElementById("linkInput").value
+
+if(link.includes("promo")||link.includes("free")||link.includes("login")){
+
+document.getElementById("scanResult").innerHTML=
+"⚠ Link mencurigakan"
+
+}
+
+else{
+
+document.getElementById("scanResult").innerHTML=
+"✓ Link relatif aman"
+
+}
+
+}
+
+/* MAP */
+
+function reportCity(city){
+
+document.getElementById("cityReport").innerHTML=
+"Kasus penipuan digital terbaru dilaporkan di "+city
+
+}
+
+/* CHAT */
+
+function sendChat(){
+
+let input=document.getElementById("chatInput")
+let msg=input.value
+
+if(msg=="")return
+
+let chat=document.getElementById("chatbox")
+
+chat.innerHTML+="<p><b>Anda:</b> "+msg+"</p>"
+
+setTimeout(()=>{
+chat.innerHTML+="<p><b>ProtectMe:</b> Simpan bukti transaksi dan segera laporkan ke platform serta bank.</p>"
+chat.scrollTop=chat.scrollHeight
+},1000)
+
+input.value=""
+
+}
+
+/* COUNTER */
+
+function counter(id,end){
+
+let i=0
+
+let interval=setInterval(()=>{
+
+i+=Math.ceil(end/100)
+
+if(i>=end){
+i=end
+clearInterval(interval)
+}
+
+document.getElementById(id).innerHTML=i
+
+},20)
+
+}
+
+counter("caseCount",2300)
+counter("lossCount",12000000)
+counter("fakeCount",890)
+
+</script>
+
+</body>
+</html>
